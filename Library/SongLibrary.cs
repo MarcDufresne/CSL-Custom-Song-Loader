@@ -68,9 +68,9 @@ namespace StageTourCustomSongs.Library
                         Plugin.L.LogWarning($"Skipping '{dir}': no audio files (song.ogg, guitar.ogg, ...) found.");
                         return;
                     }
-                    if (!song.HasGuitar && !song.HasRhythm && !song.HasDrums)
+                    if (!song.HasGuitar && !song.HasRhythm && !song.HasDrums && !song.HasVocals)
                     {
-                        Plugin.L.LogWarning($"Skipping '{dir}': no guitar, bass, rhythm or drums chart found (vocals-only charts aren't supported yet).");
+                        Plugin.L.LogWarning($"Skipping '{dir}': no guitar, bass, rhythm, drums or vocals chart found.");
                         return;
                     }
                     parsed.Add((song, chart));

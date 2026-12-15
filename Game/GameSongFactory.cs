@@ -10,6 +10,7 @@ using RebirthCommon.Parsing;
 using RebirthCommon.Parsing.Drums;
 using RebirthCommon.Parsing.GamePad;
 using RebirthCommon.Parsing.Guitar;
+using RebirthCommon.Parsing.Vocals;
 using RebirthCommon.Song;
 using StageTourCustomSongs.Charts;
 using StageTourCustomSongs.Library;
@@ -273,6 +274,12 @@ namespace StageTourCustomSongs.Game
                     var g = DrumRadar(chart.FourLaneDrums, chart.BeatMap.Measure, ratings);
                     di.Drums = g;
                     if (!p.Drums.Legacy) di.ProDrums = DrumRadar(chart.FourLaneDrums, chart.BeatMap.Measure, null);
+                }
+                if (p.Vocals != null)
+                {
+                    var vr = VocalsIntensityRadar.Process(chart.LeadVocals);
+                    di.Vocals = Il2CppUtil.Nullable(vr);
+                    ratings.Add(vr.Rating);
                 }
                 if (p.FourPad != null)
                 {
