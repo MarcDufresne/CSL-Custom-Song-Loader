@@ -18,6 +18,8 @@ namespace StageTourCustomSongs.Charts
         public readonly List<(long startUs, long endUs, bool power)> Phrases = new();
         public readonly List<(long startUs, long endUs)> PowerWindows = new();
         public int Key; // RebirthCommon.Parsing.Tracks.Vocals.KeySignature: 0..11 major from C, 12..23 minor from C
+        public float Density, Peak, PitchRating; // intensity ratings, see VocalProcessor.Rate
+        public float Rating => Math.Max(Density, Math.Max(Peak, PitchRating));
     }
 
     /// <summary>
@@ -67,6 +69,7 @@ namespace StageTourCustomSongs.Charts
             BuildPhrases(v, raw, tm);
             BuildPowerWindows(v);
             v.Key = EstimateKey(v.Notes);
+            Rate(v);
             return v;
         }
 
@@ -128,6 +131,52 @@ namespace StageTourCustomSongs.Charts
                 v.PowerWindows.Add((Math.Max(gapStart, gapEnd - MaxWindowUs), gapEnd));
             }
         }
+
+        /// <summary>
+        /// Stage Tour stores hand-set vocal ratings in its song data (VocalsIntensityRadar.Process returns
+        /// zeros, even for official charts). These linear fits to the 74 official vocal charts land within
+        /// one point of the official rating for about three songs in four.
+        /// </summary>
+        private static void Rate(PVocals v)
+        {
+            var notes = v.Notes;
+            if (notes.Count == 0) return;
+            const double S = 1_000_000;
+            double span = Math.Max(1, (notes[^1].EndUs - notes[0].StartUs) / S);
+            double phraseTime = v.Phrases.Sum(p => (p.endUs - p.startUs) / S);
+            if (phraseTime <= 0) phraseTime = span;
+            int syllables = notes.Count(n => n.Lyric.Length > 0);
+
+            var pitched = notes.Where(n => n.Pitch >= 36).Select(n => n.Pitch).ToList();
+            double intervals = 0;
+            int range = 0;
+            if (pitched.Count > 2)
+            {
+                for (int i = 1; i < pitched.Count; i++) intervals += Math.Abs(pitched[i] - pitched[i - 1]);
+                range = pitched.Max() - pitched.Min();
+            }
+            double intervalsPerSec = intervals / span;
+
+            v.Density = Round(0.914 * intervalsPerSec - 0.944 * (syllables / phraseTime) + 6.315);
+            v.Peak = Round(0.709 * PeakNotesPerSec(notes, 8) + 0.601 * intervalsPerSec + 1.824);
+            v.PitchRating = Round(0.101 * range + 0.422 * PeakNotesPerSec(notes, 4) + 2.738);
+        }
+
+        /// <summary>Most note starts inside any window of the given length, per second.</summary>
+        private static double PeakNotesPerSec(List<PVocalNote> notes, int seconds)
+        {
+            long w = seconds * 1_000_000L;
+            int best = 0;
+            for (int i = 0, j = 0; i < notes.Count; i++)
+            {
+                while (notes[i].StartUs - notes[j].StartUs > w) j++;
+                best = Math.Max(best, i - j + 1);
+            }
+            return (double)best / seconds;
+        }
+
+        // Official ratings use half steps.
+        private static float Round(double x) => (float)(Math.Round(Math.Clamp(x, 1, 15) * 2) / 2);
 
         // Krumhansl-Kessler key profiles.
         private static readonly double[] Major = { 6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88 };
