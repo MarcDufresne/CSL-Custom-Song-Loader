@@ -14,6 +14,25 @@ namespace StageTourCustomSongs.Game
     /// </summary>
     internal static unsafe class VocalDump
     {
+        /// <summary>Loads every official chart once and dumps its vocals (used to fit the custom vocal ratings in VocalProcessor.Rate).</summary>
+        public static void DumpAll(Il2CppSystem.Collections.Generic.List<SongEntry> songs)
+        {
+            int done = 0;
+            for (int i = 0; i < songs.Count; i++)
+            {
+                var song = songs[i];
+                try
+                {
+                    var loader = new RebirthClient.Common.Helpers.SongEntryExtensions.__c__DisplayClass1_0 { song = song };
+                    var chart = loader._LoadChart_b__0(); // runs the patched loader, whose postfix calls Dump
+                    chart?.Dispose();
+                    done++;
+                }
+                catch (Exception e) { Plugin.L.LogWarning($"Vocal dump of {song?.Id}: {e.Message}"); }
+            }
+            Plugin.L.LogInfo($"Loaded {done}/{songs.Count} official charts for vocal dumps");
+        }
+
         public static void Dump(SongEntry song, Chart c)
         {
             var vt = c.LeadVocals;

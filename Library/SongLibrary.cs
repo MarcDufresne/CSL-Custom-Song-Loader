@@ -37,6 +37,7 @@ namespace StageTourCustomSongs.Library
 
             var sw = Stopwatch.StartNew();
             GameSongFactory.MeasureUnits(songs);
+            if (Plugin.DumpOfficialChart.Value) StageTourCustomSongs.Game.VocalDump.DumpAll(songs);
 
             var folders = new List<(string dir, string root)>();
             var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
