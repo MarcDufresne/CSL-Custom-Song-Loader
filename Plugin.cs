@@ -14,7 +14,7 @@ namespace StageTourCustomSongs
     {
         public const string Guid = "community.stagetour.customsongs";
         public const string Name = "Stage Tour Custom Songs";
-        public const string Version = "0.1.0";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource L;
         internal static int MainThreadId;

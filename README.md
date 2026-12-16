@@ -14,7 +14,7 @@ A [BepInEx](https://github.com/BepInEx/BepInEx) plugin that loads **Clone Hero /
 - Loads from the game folder **and** any other folders, such as your existing Clone Hero library, without copying anything
 - Audio in `.ogg`, `.mp3`, `.wav` and `.flac`, played through the game's own FMOD mixer, one stem per instrument
 - Split stems (`drums_1.ogg` … `drums_4.ogg`, `vocals_1.ogg` …) are mixed automatically and cached
-- Lead guitar, rhythm guitar (from the bass part), 4-lane drums and pro drums
+- Lead guitar, rhythm guitar (from the bass part), 4-lane drums, pro drums and lead vocals
 - 4-lane and 5-lane pad charts generated from the guitar part
 - HOPOs (natural and forced), taps, open notes, sustains, star power, solos, drum fills, 2x kick, accents and ghosts, flams, rolls, practice sections, and tempo and time-signature changes
 - Album art and the game's own intensity ratings
@@ -70,7 +70,7 @@ Separate folders with `;`. Full paths anywhere on your PC work.
 | Rhythm guitar | `PART BASS` / `[ExpertDoubleBass]` (falls back to `PART RHYTHM`) |
 | Drums / Pro drums | `PART DRUMS` / `[ExpertDrums]`: 4-lane and pro drums, with 5-lane charts folded to 4 lanes |
 | 4-lane / 5-lane pad | Generated from the guitar part (or bass) |
-| Vocals | Not supported yet (the vocal audio still plays) |
+| Vocals | `PART VOCALS` (falls back to `HARM1`): lyrics, phrases and overdrive. Harmonies are not supported |
 
 Supported `song.ini` options: `delay`, `hopo_frequency`, `eighthnote_hopo`, `sustain_cutoff_threshold`, `multiplier_note`, `pro_drums`, `five_lane_drums`, `preview_start_time`, `song_length`.
 
@@ -87,7 +87,7 @@ All settings are in `BepInEx\config\community.stagetour.customsongs.cfg` (create
 | `Charts.GeneratePadCharts` | `true` | Create pad charts from the guitar part |
 | `Charts.ComputeDifficultyRatings` | `true` | Calculate intensity ratings at startup. Turn off to load very large libraries faster |
 | `Debug.VerboseLogging` | `false` | Extra detail in the log |
-| `Debug.DumpOfficialChart` | `false` | Log how the next official song's chart is stored (developer use) |
+| `Debug.DumpOfficialChart` | `false` | Log how the next official song's chart is stored, and write every official vocal track to `BepInEx\vocal_dumps` at startup (developer use) |
 
 ## Online play
 
@@ -97,7 +97,7 @@ All settings are in `BepInEx\config\community.stagetour.customsongs.cfg` (create
 
 ## Not supported yet
 
-- Vocal and harmony charts
+- Harmony vocals (only the lead part loads)
 - `.sng` packages (use extracted folders)
 - `.opus` audio (convert to `.ogg`; songs with only `.opus` audio are skipped and listed in the log)
 - Video backgrounds
