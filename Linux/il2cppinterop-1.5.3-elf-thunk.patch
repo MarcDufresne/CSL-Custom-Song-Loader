@@ -1,0 +1,19 @@
+diff --git a/Il2CppInterop.Runtime/Injection/Hooks/MetadataCache_GetTypeInfoFromTypeDefinitionIndex_Hook.cs b/Il2CppInterop.Runtime/Injection/Hooks/MetadataCache_GetTypeInfoFromTypeDefinitionIndex_Hook.cs
+index 943a9ad..5ad0162 100644
+--- a/Il2CppInterop.Runtime/Injection/Hooks/MetadataCache_GetTypeInfoFromTypeDefinitionIndex_Hook.cs
++++ b/Il2CppInterop.Runtime/Injection/Hooks/MetadataCache_GetTypeInfoFromTypeDefinitionIndex_Hook.cs
+@@ -102,10 +102,11 @@ namespace Il2CppInterop.Runtime.Injection.Hooks
+                     {
+                         // Two calls, second one (GetIndexForTypeDefinitionInternal) is inlined
+                         getTypeInfoFromTypeDefinitionIndex = getTypeInfoFromHandleXrefs.Single();
+-                        // Xref scanner is sometimes confused about getTypeInfoFromHandle so we walk all the thunks until we hit the big method we need
+-                        while (XrefScannerLowLevel.JumpTargets(getTypeInfoFromTypeDefinitionIndex).ToArray().Length == 1)
++                        // Xref scanner is sometimes confused about getTypeInfoFromHandle so we walk all the thunks until we hit the big method we need.
++                        // Count distinct targets: GCC can end GetTypeInfoFromHandle with one tail jump per branch, all to the same function.
++                        while (XrefScannerLowLevel.JumpTargets(getTypeInfoFromTypeDefinitionIndex).Distinct().ToArray().Length == 1)
+                         {
+-                            getTypeInfoFromTypeDefinitionIndex = XrefScannerLowLevel.JumpTargets(getTypeInfoFromTypeDefinitionIndex).Single();
++                            getTypeInfoFromTypeDefinitionIndex = XrefScannerLowLevel.JumpTargets(getTypeInfoFromTypeDefinitionIndex).First();
+                         }
+                     }
+                 }

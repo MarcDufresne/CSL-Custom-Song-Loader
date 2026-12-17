@@ -2,7 +2,7 @@
 
 A [BepInEx](https://github.com/BepInEx/BepInEx) plugin that loads **Clone Hero / YARG song folders** into **STAGE TOUR**. Custom songs appear in the music library next to the official setlist, with album art, difficulty ratings and multi-stem audio.
 
-> **Beta (v0.1.0).** It works, but expect rough edges. Please [open an issue](../../issues) with your log files if something breaks (see [Reporting bugs](#reporting-bugs)).
+> **Beta (v1.2.0).** It works, but expect rough edges. Please [open an issue](../../issues) with your log files if something breaks (see [Reporting bugs](#reporting-bugs)).
 >
 > Made with the help of AI (Claude). See [AI disclosure](#ai-disclosure).
 
@@ -19,14 +19,17 @@ A [BepInEx](https://github.com/BepInEx/BepInEx) plugin that loads **Clone Hero /
 - HOPOs (natural and forced), taps, open notes, sustains, star power, solos, drum fills, 2x kick, accents and ghosts, flams, rolls, practice sections, and tempo and time-signature changes
 - Album art and the game's own intensity ratings
 - Offline only: custom songs never upload performances or touch leaderboards
+- Runs on Windows, on Linux through Proton, and on the native Linux version
 
 ## Requirements
 
-- **STAGE TOUR** (Steam, Windows)
-- **BepInEx 6, Unity IL2CPP x64, bleeding-edge build** (tested with build 793). Download it from [builds.bepinex.dev](https://builds.bepinex.dev/projects/bepinex_be).
+- **STAGE TOUR** on Steam: the Windows version (also under Proton), or the native Linux version
+- **BepInEx 6, Unity IL2CPP x64, bleeding-edge build 793**. Download it from [builds.bepinex.dev](https://builds.bepinex.dev/projects/bepinex_be): `BepInEx-Unity.IL2CPP-win-x64` for Windows and Proton, `BepInEx-Unity.IL2CPP-linux-x64` for native Linux.
   BepInEx 5 and the BepInEx 6 Mono builds will **not** work, because the game is IL2CPP.
 
 ## Installation
+
+These steps are for the Windows version, including under Proton. For the native Linux version, see [Native Linux](#native-linux).
 
 1. **Install BepInEx.** Extract BepInEx 6 IL2CPP into the game folder: in Steam, right-click STAGE TOUR > *Manage* > *Browse local files*. `BepInEx\`, `dotnet\` and `winhttp.dll` should sit next to `StageTour.exe`.
 2. **Run the game once** from Steam. The first launch takes a few minutes while BepInEx sets itself up. Close the game when you reach the menu.
@@ -36,6 +39,36 @@ A [BepInEx](https://github.com/BepInEx/BepInEx) plugin that loads **Clone Hero /
    ```
 4. **Start the game once.** A `CustomSongs` folder is created next to `StageTour.exe`.
 5. **Add songs** (see below) and restart the game.
+
+### Proton
+
+Under Proton, BepInEx needs Wine to load its `winhttp.dll`. Add this to the game's Steam launch options:
+
+```
+WINEDLLOVERRIDES="winhttp=n,b" %command%
+```
+
+Song folders outside the game use Wine paths in the config, such as `SongsFolder = Z:\home\you\Songs`.
+
+### Native Linux
+
+BepInEx build 793 crashes the native Linux version: once at startup, and at random while songs load. The Linux release zip includes the plugin plus two patched BepInEx files that fix both crashes. [Linux/README.md](Linux/README.md) explains the patches and how to rebuild them.
+
+1. **Install BepInEx.** Extract `BepInEx-Unity.IL2CPP-linux-x64-6.0.0-be.793` into the game folder, so `BepInEx/`, `dotnet/`, `libdoorstop.so` and `run_bepinex.sh` sit next to the `StageTour` executable.
+2. **Install the mod.** Extract `CSL-Custom-Song-Loader-<version>-linux.zip` into the game folder and overwrite when asked. It replaces `BepInEx/core/Il2CppInterop.Runtime.dll` and `BepInEx/core/libdobby.so`, and adds the plugin.
+3. **Set the launch options** in Steam (right-click STAGE TOUR > *Properties* > *Launch Options*):
+   ```
+   ./run_bepinex.sh %command%
+   ```
+4. **Start the game.** The first launch takes a few minutes while BepInEx sets itself up. Then add songs (see below) and restart.
+
+Reinstalling or updating BepInEx overwrites the two patched files. Extract the Linux zip again afterwards.
+
+If the game opens in a small window on KDE Plasma, run it through gamescope (adjust the size and refresh rate to your screen):
+
+```
+gamescope -W 2560 -H 1440 -r 144 -f -- ./run_bepinex.sh %command%
+```
 
 ## Adding songs
 
@@ -110,19 +143,30 @@ All settings are in `BepInEx\config\community.stagetour.customsongs.cfg` (create
 - Songs with split stems take a moment to start the first time they're played, while the stems are mixed.
 - Game updates can break the mod until it's updated.
 
+## Changelog
+
+**1.2.0**
+- Native Linux support. CSL now loads FMOD from the game's `Plugins/x86_64` folder, where Linux doesn't look on its own. Before this, custom songs had no audio and crashed the game at song start.
+- Linux release zip with patched BepInEx files that fix two crashes in BepInEx build 793 (see [Linux/README.md](Linux/README.md)).
+
+**1.1.0**
+- Lead vocals from `PART VOCALS` (or `HARM1`), with lyrics, phrases, overdrive and vocal intensity ratings.
+- Split stems (`drums_1..3.ogg`, `vocals_1/2.ogg`) mix into one track again. In 1.0.0, only the first file played.
+- Drum and pad ratings show on songs whose beat track ends before the last drum note.
+
 ## Reporting bugs
 
 Please attach:
 
 1. `BepInEx\LogOutput.log`
-2. `%USERPROFILE%\AppData\LocalLow\RedOctane Games\Stage Tour\Player.log`
+2. `Player.log`: `%USERPROFILE%\AppData\LocalLow\RedOctane Games\Stage Tour\Player.log` on Windows, `~/.config/unity3d/RedOctane Games/Stage Tour/Player.log` on native Linux
 3. The song folder, or a link to it, if the problem is with a specific song
 
 If a song is missing from the list, search `LogOutput.log` for `Skipping`: each skipped song is listed with the reason.
 
 ## Uninstall
 
-Delete `BepInEx\plugins\StageTourCustomSongs`. Your songs and game save are not touched.
+Delete `BepInEx\plugins\StageTourCustomSongs`. Your songs and game save are not touched. On native Linux, restore BepInEx's own `Il2CppInterop.Runtime.dll` and `libdobby.so` by extracting BepInEx again, or keep the patched ones: they work without the plugin too.
 
 ---
 
@@ -155,6 +199,7 @@ The project references BepInEx and the generated interop assemblies directly fro
 | `Audio/` | FMOD programmer-sound playback and stem mixing |
 | `Patches.cs` | Harmony patches on the game's song list, chart, audio and gameplay code |
 | `NativeHooks.cs` | Native detour that skips the online performance upload |
+| `Linux/` | Patches and licenses for the two BepInEx files the native Linux release replaces |
 
 ### How it works
 
