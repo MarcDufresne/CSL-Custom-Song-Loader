@@ -184,7 +184,7 @@ namespace StageTourCustomSongs.Audio
 
         internal static class Native
         {
-            private const string Dll = "fmodstudio";
+            internal const string Dll = "fmodstudio";
 
             [DllImport(Dll)] public static extern int FMOD_Studio_System_GetCoreSystem(IntPtr studio, out IntPtr core);
             [DllImport(Dll)] public static extern int FMOD_Studio_EventInstance_SetCallback(IntPtr instance, IntPtr callback, uint mask);
@@ -195,6 +195,25 @@ namespace StageTourCustomSongs.Audio
             [DllImport(Dll)] public static extern int FMOD_Sound_GetDefaults(IntPtr sound, out float frequency, out int priority);
             [DllImport(Dll)] public static extern int FMOD_Sound_Lock(IntPtr sound, uint offset, uint length, out IntPtr ptr1, out IntPtr ptr2, out uint len1, out uint len2);
             [DllImport(Dll)] public static extern int FMOD_Sound_Unlock(IntPtr sound, IntPtr ptr1, IntPtr ptr2, uint len1, uint len2);
+        }
+
+        /// <summary>
+        /// Points the FMOD imports at the game's own library. Windows finds fmodstudio.dll on its own, but on Linux
+        /// libfmodstudio.so sits in StageTour_Data/Plugins/x86_64, which the loader doesn't search.
+        /// </summary>
+        internal static void RegisterNativeResolver()
+        {
+            NativeLibrary.SetDllImportResolver(typeof(CustomAudio).Assembly, (name, assembly, searchPath) =>
+            {
+                if (name != Native.Dll) return IntPtr.Zero;
+                var dir = Path.Combine(BepInEx.Paths.GameDataPath, "Plugins", "x86_64");
+                foreach (var file in new[] { "fmodstudio.dll", "libfmodstudio.so" })
+                {
+                    var path = Path.Combine(dir, file);
+                    if (File.Exists(path) && NativeLibrary.TryLoad(path, out var handle)) return handle;
+                }
+                return IntPtr.Zero; // fall back to the default search
+            });
         }
 
         internal static IntPtr CoreSystem()

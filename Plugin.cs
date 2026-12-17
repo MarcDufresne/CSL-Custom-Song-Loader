@@ -78,6 +78,9 @@ namespace StageTourCustomSongs
 
             L.LogInfo($"{Name} {Version} - song folders: {string.Join("; ", AllSongFolders)}");
 
+            try { Audio.CustomAudio.RegisterNativeResolver(); }
+            catch (Exception e) { L.LogError("Could not register the FMOD library path: " + e.Message); }
+
             try
             {
                 var harmony = new Harmony(Guid);
